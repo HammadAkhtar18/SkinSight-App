@@ -144,6 +144,53 @@ void main() {
     expect(api.account, isNull);
     expect(find.text('Welcome back'), findsOneWidget);
   });
+  testWidgets('compact phone supports capture guide and layered report', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(SkinSightApp(api: FakeApi(), skipIntro: true));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Start scan'));
+    await tester.tap(find.text('Start scan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Live camera'), findsOneWidget);
+    expect(find.text('Upload photo'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Capture guide'));
+    await tester.tap(find.byTooltip('Capture guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('01 · Even light'), findsOneWidget);
+    await tester.ensureVisible(find.text('Got it'));
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Overview'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Preview sample report'));
+    await tester.tap(find.text('Preview sample report'));
+    await tester.pumpAndSettle();
+    expect(find.text('STOPPED'), findsOneWidget);
+    expect(find.text('SKIPPED'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('wide workspace navigation and research policy remain intact', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(SkinSightApp(api: FakeApi(), skipIntro: true));
+    await tester.pumpAndSettle();
+    expect(find.text('WORKSPACE'), findsOneWidget);
+    await tester.tap(find.text('Scan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scan your image'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    expect(tester.takeException(), isNull);
+  });
   test('experimental observations remain separate from medical prediction', () {
     final j = response(
       status: 'research_unvalidated',

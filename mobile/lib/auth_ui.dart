@@ -116,7 +116,7 @@ class SplashPage extends StatelessWidget {
               const Text(
                 'skinsight.',
                 style: TextStyle(
-                  fontFamily: 'Fraunces',
+                  fontFamily: 'DMSans',
                   fontSize: 48,
                   letterSpacing: -2,
                   color: Colors.white,
@@ -232,68 +232,82 @@ class _AuthPageState extends State<AuthPage> {
       child: LayoutBuilder(
         builder: (context, c) {
           final wide = c.maxWidth >= 850;
-          final hero = ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Container(
-              height: wide ? 560 : 220,
-              color: ink,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ScanArtwork(),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomLeft,
-                        end: Alignment.topRight,
-                        colors: [
-                          ink.withValues(alpha: .96),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(22),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const SkinLogo(size: 43, inverse: true),
-                        const SizedBox(height: 10),
-                        Text(
-                          'A clearer picture.',
+          final hero = Surface(
+            color: wide ? ink : paper,
+            padding: EdgeInsets.all(wide ? 30 : 16),
+            radius: 22,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    const SkinLogo(size: 40),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'skinsight.',
                           style: TextStyle(
-                            fontFamily: 'Fraunces',
-                            color: Colors.white,
-                            fontSize: wide ? 44 : 30,
-                            height: 1.03,
+                            color: wide ? Colors.white : ink,
+                            fontSize: 25,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -1.05,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Skin-health research, made approachable.',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
-                      ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Pill(
+                      'Academic',
+                      color: wide ? const Color(0xff33564a) : mist,
+                      fg: wide ? lime : teal,
+                    ),
+                  ],
+                ),
+                if (wide) ...[
+                  const SizedBox(height: 85),
+                  const Icon(
+                    Icons.center_focus_strong_outlined,
+                    color: lime,
+                    size: 76,
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'A workspace for skin-image research.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 37,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1.1,
+                      height: 1.15,
                     ),
                   ),
+                  const SizedBox(height: 13),
+                  const Text(
+                    'Capture, verify and review results responsibly.',
+                    style: TextStyle(color: Colors.white70, fontSize: 16),
+                  ),
+                  const SizedBox(height: 60),
                 ],
-              ),
+              ],
             ),
           );
           final fields = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('YOUR RESEARCH WORKSPACE', style: eyebrow),
+              const Text('Your account', style: eyebrow),
               const SizedBox(height: 9),
               Text(
                 signup ? 'Create your account' : 'Welcome back',
                 style: const TextStyle(
-                  fontFamily: 'Fraunces',
-                  fontSize: 33,
-                  height: 1.08,
+                  fontFamily: 'DMSans',
+                  fontSize: 31,
+                  fontWeight: FontWeight.w700,
+                  height: 1.12,
                   color: ink,
                   letterSpacing: -1.2,
                 ),
@@ -305,33 +319,60 @@ class _AuthPageState extends State<AuthPage> {
                     : 'Sign in to access experimental model comparisons.',
                 style: const TextStyle(color: muted),
               ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: signup ? paper : ink,
-                        foregroundColor: signup ? ink : Colors.white,
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xffe6ece9),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Row(
+                  children: [
+                    for (final mode in [false, true])
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: signup == mode,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: busy ? null : () => switchMode(mode),
+                              borderRadius: BorderRadius.circular(12),
+                              child: AnimatedContainer(
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 180),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: signup == mode
+                                      ? paper
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: signup == mode
+                                      ? Border.all(color: line)
+                                      : Border.all(color: Colors.transparent),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  mode ? 'Sign up' : 'Log in',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: signup == mode ? teal : muted,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      onPressed: () => switchMode(false),
-                      child: const Text('Log in'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: signup ? ink : paper,
-                        foregroundColor: signup ? Colors.white : ink,
-                      ),
-                      onPressed: () => switchMode(true),
-                      child: const Text('Sign up'),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 15),
               Form(
                 key: form,
                 child: Column(
@@ -340,6 +381,8 @@ class _AuthPageState extends State<AuthPage> {
                     if (signup) ...[
                       TextFormField(
                         controller: name,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.name],
                         textCapitalization: TextCapitalization.words,
                         decoration: const InputDecoration(
                           labelText: 'Full name',
@@ -353,6 +396,8 @@ class _AuthPageState extends State<AuthPage> {
                     ],
                     TextFormField(
                       controller: email,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
                       keyboardType: TextInputType.emailAddress,
                       autocorrect: false,
                       decoration: const InputDecoration(
@@ -369,6 +414,18 @@ class _AuthPageState extends State<AuthPage> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: password,
+                      onChanged: (_) => setState(() {}),
+                      autofillHints: [
+                        signup
+                            ? AutofillHints.newPassword
+                            : AutofillHints.password,
+                      ],
+                      textInputAction: signup
+                          ? TextInputAction.next
+                          : TextInputAction.done,
+                      onFieldSubmitted: (_) {
+                        if (!signup) submit();
+                      },
                       obscureText: hide,
                       enableSuggestions: false,
                       autocorrect: false,
@@ -392,9 +449,36 @@ class _AuthPageState extends State<AuthPage> {
                           : null,
                     ),
                     if (signup) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            password.text.length >= 12
+                                ? Icons.check_circle_outline
+                                : Icons.info_outline,
+                            color: password.text.length >= 12 ? teal : muted,
+                            size: 15,
+                          ),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              'At least 12 characters',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: password.text.length >= 12
+                                    ? teal
+                                    : muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: confirm,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.newPassword],
+                        onFieldSubmitted: (_) => submit(),
                         obscureText: hide,
                         enableSuggestions: false,
                         decoration: const InputDecoration(
@@ -475,7 +559,7 @@ class _AuthPageState extends State<AuthPage> {
                       )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [hero, const SizedBox(height: 24), fields],
+                        children: [hero, const SizedBox(height: 19), fields],
                       ),
               ),
             ),

@@ -2,22 +2,22 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-const ink = Color(0xff142f2b),
-    teal = Color(0xff245c4c),
-    mist = Color(0xffdfeddf),
-    canvas = Color(0xfff8f6f0),
-    muted = Color(0xff64716a),
-    line = Color(0xffe6e4db),
+const ink = Color(0xff172e2c),
+    teal = Color(0xff17695d),
+    mist = Color(0xffe4f2ed),
+    canvas = Color(0xfff3f6f5),
+    muted = Color(0xff586965),
+    line = Color(0xffdfe7e3),
     lime = Color(0xffd8f2a0),
-    sand = Color(0xffeed4c4),
-    lavender = Color(0xffe5e0f6),
-    paper = Color(0xfffffdf8);
+    sand = Color(0xfff6eadb),
+    lavender = Color(0xffeaf0f2),
+    paper = Color(0xffffffff);
 const strong = TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 16);
 const eyebrow = TextStyle(
   color: muted,
   fontWeight: FontWeight.w700,
   fontSize: 11,
-  letterSpacing: 1.6,
+  letterSpacing: .45,
 );
 
 class EditorialTitle extends StatelessWidget {
@@ -34,8 +34,8 @@ class EditorialTitle extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label.toUpperCase(), style: eyebrow),
-      const SizedBox(height: 10),
+      Text(label, style: eyebrow),
+      const SizedBox(height: 5),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,10 +43,11 @@ class EditorialTitle extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Fraunces',
-                fontSize: 37,
-                height: 1.04,
-                letterSpacing: -1.8,
+                fontFamily: 'DMSans',
+                fontWeight: FontWeight.w700,
+                fontSize: 31,
+                height: 1.13,
+                letterSpacing: -1.05,
                 color: ink,
               ),
             ),
@@ -115,7 +116,7 @@ class Surface extends StatelessWidget {
     required this.child,
     this.color = paper,
     this.padding = const EdgeInsets.all(20),
-    this.radius = 24,
+    this.radius = 18,
     this.border = true,
   });
   @override
@@ -327,48 +328,65 @@ class StepStrip extends StatelessWidget {
   final int selected;
   const StepStrip({super.key, required this.selected});
   @override
-  Widget build(BuildContext context) => Row(
-    children: List.generate(
-      3,
-      (i) => Expanded(
-        child: Padding(
-          padding: EdgeInsets.only(right: i == 2 ? 0 : 8),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
-            decoration: BoxDecoration(
-              color: i <= selected ? ink : paper,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: i <= selected ? ink : line),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  i < selected
-                      ? Icons.check_circle_outline
-                      : [
-                          Icons.add_a_photo_outlined,
-                          Icons.tune_rounded,
-                          Icons.article_outlined,
-                        ][i],
-                  size: 20,
-                  color: i <= selected ? lime : muted,
+  Widget build(BuildContext context) => Surface(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+    radius: 19,
+    child: Row(
+      children: [
+        for (int i = 0; i < 3; i++) ...[
+          if (i > 0) Container(width: 9, height: 1, color: line),
+          Expanded(
+            child: Semantics(
+              selected: i == selected,
+              label:
+                  'Step ${i + 1}: ${['Capture', 'Check', 'Report'][i]}${i < selected ? ', complete' : ''}',
+              child: AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 230),
+                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 3),
+                decoration: BoxDecoration(
+                  color: i == selected
+                      ? ink
+                      : i < selected
+                      ? mist
+                      : canvas,
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  ['01 Capture', '02 Check', '03 Report'][i],
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: i <= selected ? Colors.white : muted,
-                  ),
-                  textAlign: TextAlign.center,
+                child: Column(
+                  children: [
+                    Icon(
+                      i < selected
+                          ? Icons.check_circle_outline
+                          : [
+                              Icons.add_a_photo_outlined,
+                              Icons.tune_rounded,
+                              Icons.article_outlined,
+                            ][i],
+                      size: 18,
+                      color: i == selected
+                          ? lime
+                          : i < selected
+                          ? teal
+                          : muted,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      ['01 Capture', '02 Check', '03 Report'][i],
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: i == selected ? Colors.white : ink,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        ],
+      ],
     ),
   );
 }
@@ -411,7 +429,7 @@ void showInfoSheet(
           Text(
             title,
             style: const TextStyle(
-              fontFamily: 'Fraunces',
+              fontFamily: 'DMSans',
               fontSize: 32,
               color: ink,
               height: 1.1,
