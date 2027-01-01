@@ -12,13 +12,11 @@ class SkinLogo extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: inverse ? lime : ink,
+      color: inverse ? paper : teal,
       borderRadius: BorderRadius.circular(size * .27),
     ),
-    child: Icon(
-      Icons.center_focus_strong_rounded,
-      size: size * .65,
-      color: inverse ? ink : lime,
+    child: Center(
+      child: LensMark(size: size * .61, color: inverse ? teal : Colors.white),
     ),
   );
 }
@@ -85,17 +83,12 @@ class SplashPage extends StatelessWidget {
     body: Stack(
       fit: StackFit.expand,
       children: [
-        const Opacity(opacity: .5, child: ScanArtwork()),
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                ink.withValues(alpha: .92),
-                ink.withValues(alpha: .45),
-                ink,
-              ],
+              colors: [ink, const Color(0xff263d77), ink],
             ),
           ),
         ),
@@ -105,7 +98,9 @@ class SplashPage extends StatelessWidget {
               const Spacer(),
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: .84, end: 1),
-                duration: const Duration(milliseconds: 1000),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 1000),
                 curve: Curves.easeOutCubic,
                 onEnd: onDone,
                 builder: (_, v, child) =>
@@ -141,7 +136,7 @@ class SplashPage extends StatelessWidget {
                 width: 110,
                 child: LinearProgressIndicator(
                   color: lime,
-                  backgroundColor: Color(0xff345247),
+                  backgroundColor: Color(0xff40547d),
                   minHeight: 3,
                 ),
               ),
@@ -262,7 +257,7 @@ class _AuthPageState extends State<AuthPage> {
                     const SizedBox(width: 8),
                     Pill(
                       'Academic',
-                      color: wide ? const Color(0xff33564a) : mist,
+                      color: wide ? const Color(0xff314775) : mist,
                       fg: wide ? lime : teal,
                     ),
                   ],
@@ -323,7 +318,7 @@ class _AuthPageState extends State<AuthPage> {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xffe6ece9),
+                  color: const Color(0xffe9edf5),
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: Row(

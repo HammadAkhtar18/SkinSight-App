@@ -191,6 +191,29 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('home guide and assessment explanation are interactive', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(SkinSightApp(api: FakeApi(), skipIntro: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Photo guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('01 · Even light'), findsOneWidget);
+    await tester.ensureVisible(find.text('Got it'));
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    final how = find.text('How assessment works');
+    await tester.ensureVisible(how);
+    await tester.tap(how);
+    await tester.pumpAndSettle();
+    expect(find.text('2. Skin relevance'), findsOneWidget);
+    expect(find.text('3. Research classification'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   test('experimental observations remain separate from medical prediction', () {
     final j = response(
       status: 'research_unvalidated',

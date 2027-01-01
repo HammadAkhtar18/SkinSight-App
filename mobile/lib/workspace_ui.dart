@@ -11,6 +11,133 @@ const sectionHeading = TextStyle(
   letterSpacing: -.35,
 );
 
+/// A useful, original vector illustration of a capture interface. It contains
+/// no lesion image, score, simulated model output or medical claim.
+class AssessmentIllustration extends StatelessWidget {
+  const AssessmentIllustration({super.key});
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 520),
+    curve: Curves.easeOutCubic,
+    builder: (_, v, child) => Transform.translate(
+      offset: Offset(0, 7 * (1 - v)),
+      child: Opacity(opacity: v, child: child),
+    ),
+    child: CustomPaint(
+      painter: _AssessmentIllustrationPainter(),
+      size: const Size(118, 132),
+    ),
+  );
+}
+
+class _AssessmentIllustrationPainter extends CustomPainter {
+  @override
+  void paint(Canvas c, Size s) {
+    c.save();
+    c.scale(s.width / 118, s.height / 132);
+    final p = Paint()..color = const Color(0xff7892ff).withValues(alpha: .25);
+    c.drawCircle(const Offset(65, 64), 55, p);
+    p
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: .22);
+    c.drawCircle(const Offset(65, 64), 47, p);
+    c.drawCircle(const Offset(65, 64), 58, p);
+    c.save();
+    c.translate(61, 65);
+    c.rotate(-.16);
+    final rect = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-29, -49, 58, 98),
+      const Radius.circular(11),
+    );
+    p
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xff163481).withValues(alpha: .45);
+    c.drawRRect(rect.shift(const Offset(5, 5)), p);
+    p.color = const Color(0xffe8eeff);
+    c.drawRRect(rect, p);
+    p.color = ink;
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-25, -44, 50, 88),
+        const Radius.circular(8),
+      ),
+      p,
+    );
+    p.color = const Color(0xffc9d7ff);
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-20, -26, 40, 45),
+        const Radius.circular(5),
+      ),
+      p,
+    );
+    p
+      ..color = Colors.white
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final q = const Rect.fromLTWH(-13, -18, 26, 28);
+    for (final tip in [
+      (q.topLeft, 1, 1),
+      (q.topRight, -1, 1),
+      (q.bottomLeft, 1, -1),
+      (q.bottomRight, -1, -1),
+    ]) {
+      c.drawLine(tip.$1, tip.$1 + Offset(6.0 * tip.$2, 0), p);
+      c.drawLine(tip.$1, tip.$1 + Offset(0, 6.0 * tip.$3), p);
+    }
+    p
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xff7892ff);
+    c.drawCircle(const Offset(0, -4), 5, p);
+    p.color = Colors.white;
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-7, -38, 14, 2),
+        const Radius.circular(1),
+      ),
+      p,
+    );
+    c.drawCircle(const Offset(0, 30), 6, p);
+    p
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    c.drawCircle(const Offset(0, 30), 8, p);
+    c.restore();
+    // Tactile overlay indicates camera capture, not a successful diagnosis.
+    final badge = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(82, 92, 29, 29),
+      const Radius.circular(9),
+    );
+    p
+      ..style = PaintingStyle.fill
+      ..color = paper;
+    c.drawRRect(badge, p);
+    p
+      ..color = teal
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeJoin = StrokeJoin.round;
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(89, 102, 15, 11),
+        const Radius.circular(2),
+      ),
+      p,
+    );
+    c.drawCircle(const Offset(96.5, 107.5), 3.2, p);
+    c.drawLine(const Offset(94, 100), const Offset(99, 100), p);
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _AssessmentIllustrationPainter old) => false;
+}
+
 class ProductIcon extends StatelessWidget {
   final IconData icon;
   final Color background;
@@ -21,10 +148,137 @@ class ProductIcon extends StatelessWidget {
     height: 43,
     decoration: BoxDecoration(
       color: background,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(13),
     ),
-    child: Icon(icon, color: teal, size: 22),
+    child: Center(
+      child:
+          [
+            Icons.auto_stories_outlined,
+            Icons.description_outlined,
+            Icons.account_tree_outlined,
+            Icons.history_rounded,
+          ].contains(icon)
+          ? CustomPaint(
+              painter: _ProductGlyphPainter(icon),
+              size: const Size(24, 24),
+            )
+          : Icon(icon, color: teal, size: 22),
+    ),
   );
+}
+
+class _ProductGlyphPainter extends CustomPainter {
+  final IconData icon;
+  _ProductGlyphPainter(this.icon);
+  @override
+  void paint(Canvas c, Size s) {
+    c.save();
+    c.scale(s.width / 24, s.height / 24);
+    final p = Paint()
+      ..color = teal
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.7
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (icon == Icons.auto_stories_outlined) {
+      final left = Path()
+        ..moveTo(12, 6)
+        ..quadraticBezierTo(7, 2, 3, 5)
+        ..lineTo(3, 19)
+        ..quadraticBezierTo(7, 17, 12, 21);
+      final right = Path()
+        ..moveTo(12, 6)
+        ..quadraticBezierTo(17, 2, 21, 5)
+        ..lineTo(21, 19)
+        ..quadraticBezierTo(17, 17, 12, 21)
+        ..close();
+      c.drawPath(left, p);
+      c.drawPath(right, p);
+      c.drawLine(const Offset(12, 6), const Offset(12, 21), p);
+    } else if (icon == Icons.description_outlined) {
+      final q = Path()
+        ..moveTo(5, 3)
+        ..lineTo(15, 3)
+        ..lineTo(20, 8)
+        ..lineTo(20, 21)
+        ..lineTo(5, 21)
+        ..close();
+      c.drawPath(q, p);
+      c.drawPath(
+        Path()
+          ..moveTo(15, 3)
+          ..lineTo(15, 8)
+          ..lineTo(20, 8),
+        p,
+      );
+      for (final y in [12.0, 16.0]) {
+        c.drawLine(Offset(8, y), Offset(16, y), p);
+      }
+    } else if (icon == Icons.history_rounded) {
+      c.drawArc(
+        const Rect.fromLTWH(4, 3.5, 17, 17),
+        -.3,
+        math.pi * 1.62,
+        false,
+        p,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(3, 6)
+          ..lineTo(3, 12)
+          ..lineTo(9, 12),
+        p,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(12.5, 7.5)
+          ..lineTo(12.5, 12)
+          ..lineTo(16, 14),
+        p,
+      );
+    } else {
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(8, 2, 8, 6),
+          const Radius.circular(2),
+        ),
+        p,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(12, 8)
+          ..lineTo(12, 13)
+          ..lineTo(5, 13)
+          ..lineTo(5, 16),
+        p,
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(12, 13)
+          ..lineTo(19, 13)
+          ..lineTo(19, 16),
+        p,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(2, 16, 6, 6),
+          const Radius.circular(1.5),
+        ),
+        p,
+      );
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(16, 16, 6, 6),
+          const Radius.circular(1.5),
+        ),
+        p,
+      );
+    }
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ProductGlyphPainter old) => old.icon != icon;
 }
 
 class ProductRow extends StatelessWidget {
@@ -164,24 +418,30 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final box = Offset.zero & s;
-    final p = Paint()..color = const Color(0xffedf4f1);
+    final p = Paint()..color = cameraDark;
     c.drawRect(box, p);
-    // Quiet, evenly spaced dashed border: this is an empty upload area, not
-    // a simulated active scanner or a claimed model output.
-    final rect = RRect.fromRectAndRadius(
-      box.deflate(7),
-      const Radius.circular(14),
-    );
-    final path = Path()..addRRect(rect);
     p
-      ..color = teal.withValues(alpha: .33)
+      ..color = lime.withValues(alpha: .23)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1;
+    final r = Rect.fromCenter(
+      center: box.center,
+      width: math.min(s.width * .74, 230.0),
+      height: s.height * .78,
+    );
+    c.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(14)), p);
+    p
+      ..color = lime.withValues(alpha: .9)
+      ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
-    for (final metric in path.computeMetrics()) {
-      for (double d = 0; d < metric.length; d += 10) {
-        c.drawPath(metric.extractPath(d, math.min(d + 4.5, metric.length)), p);
-      }
+    for (final tip in [
+      (r.topLeft, 1, 1),
+      (r.topRight, -1, 1),
+      (r.bottomLeft, 1, -1),
+      (r.bottomRight, -1, -1),
+    ]) {
+      c.drawLine(tip.$1, tip.$1 + Offset(19.0 * tip.$2, 0), p);
+      c.drawLine(tip.$1, tip.$1 + Offset(0, 19.0 * tip.$3), p);
     }
   }
 
@@ -204,34 +464,33 @@ class CaptureAction extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => Material(
-    color: onTap == null ? canvas : color,
-    borderRadius: BorderRadius.circular(17),
+    color: onTap == null ? const Color(0xff36415a) : color,
+    borderRadius: BorderRadius.circular(13),
     child: InkWell(
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(13),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(13),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Icon(icon, color: onTap == null ? muted : teal, size: 24),
-                const Spacer(),
-                const Icon(Icons.arrow_outward_rounded, size: 17, color: muted),
-              ],
-            ),
-            const SizedBox(height: 9),
+            Icon(icon, color: Colors.white, size: 24),
+            const SizedBox(height: 6),
             Text(
               title,
+              textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 14,
+                color: Colors.white,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: ink,
               ),
             ),
             const SizedBox(height: 2),
-            Text(subtitle, style: const TextStyle(fontSize: 11, color: muted)),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xffd9e2ff), fontSize: 11),
+            ),
           ],
         ),
       ),
@@ -257,14 +516,18 @@ class PipelineStageRow extends StatelessWidget {
     final skipped = state == 'skipped';
     final passed = state == 'passed';
     final accent = stopped
-        ? const Color(0xff924e32)
+        ? warning
         : skipped
         ? muted
+        : passed
+        ? success
         : teal;
     final tint = stopped
         ? sand
         : skipped
         ? canvas
+        : passed
+        ? successTint
         : mist;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

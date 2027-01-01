@@ -38,7 +38,7 @@ class SkinSightApp extends StatelessWidget {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: ink,
+          backgroundColor: teal,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           shape: RoundedRectangleBorder(
@@ -412,19 +412,7 @@ class Brand extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: ink,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Icon(
-          Icons.center_focus_strong_rounded,
-          color: lime,
-          size: 27,
-        ),
-      ),
+      const SkinLogo(size: 38),
       const SizedBox(width: 9),
       const Text(
         'skinsight',
@@ -514,7 +502,7 @@ class Overview extends StatelessWidget {
                   children: [
                     const ProductIcon(
                       icon: Icons.history_rounded,
-                      background: canvas,
+                      background: mist,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -572,53 +560,9 @@ class Overview extends StatelessWidget {
         ),
       ],
     );
-    return Frame(
+    final exploration = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                firstName == null || firstName.isEmpty
-                    ? 'Your workspace'
-                    : 'Hi, $firstName',
-                style: const TextStyle(
-                  color: ink,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1.2,
-                  height: 1.15,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Pill('Academic', color: mist, icon: Icons.school_outlined),
-          ],
-        ),
-        const SizedBox(height: 5),
-        const Text(
-          'Skin image checks and research reports.',
-          style: TextStyle(color: muted, fontSize: 14),
-        ),
-        const SizedBox(height: 19),
-        LayoutBuilder(
-          builder: (context, c) {
-            if (c.maxWidth < 680) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [check, const SizedBox(height: 17), recent],
-              );
-            }
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 11, child: check),
-                const SizedBox(width: 18),
-                Expanded(flex: 9, child: recent),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 18),
         const Text('Explore', style: sectionHeading),
         const SizedBox(height: 9),
         Surface(
@@ -649,8 +593,83 @@ class Overview extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 17),
-        const Notice(),
+      ],
+    );
+    return Frame(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                firstName == null || firstName.isEmpty
+                    ? 'Your workspace'
+                    : 'Hi, $firstName',
+                style: const TextStyle(
+                  color: ink,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -1.2,
+                  height: 1.15,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Pill(
+              'Research',
+              color: mist,
+              fg: teal,
+              icon: Icons.school_outlined,
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          'Skin image checks and research reports.',
+          style: TextStyle(color: muted, fontSize: 14),
+        ),
+        const SizedBox(height: 19),
+        LayoutBuilder(
+          builder: (context, c) {
+            if (c.maxWidth < 680) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  check,
+                  const SizedBox(height: 17),
+                  recent,
+                  const SizedBox(height: 18),
+                  exploration,
+                  const SizedBox(height: 17),
+                  const Notice(),
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 11,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      check,
+                      const SizedBox(height: 18),
+                      const Notice(),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  flex: 9,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [recent, const SizedBox(height: 19), exploration],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -725,100 +744,125 @@ class HeroScan extends StatelessWidget {
   final VoidCallback onScan;
   const HeroScan({super.key, required this.onScan});
   @override
-  Widget build(BuildContext context) => Surface(
-    radius: 22,
-    padding: const EdgeInsets.all(18),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'New assessment',
-                    style: TextStyle(
-                      color: teal,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'Check a skin photo',
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.7,
-                      height: 1.14,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  const Text(
-                    'Take or upload a photo. We check image quality before research analysis.',
-                    style: TextStyle(color: muted, fontSize: 13, height: 1.42),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            Container(
-              width: 77,
-              height: 86,
-              decoration: BoxDecoration(
-                color: mist,
-                borderRadius: BorderRadius.circular(19),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.center_focus_strong_outlined,
-                  color: teal,
-                  size: 43,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 17),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: teal,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          ),
-          onPressed: onScan,
-          child: const Row(
-            children: [
-              Icon(Icons.camera_alt_outlined, size: 20),
-              SizedBox(width: 10),
-              Text('Start scan'),
-              Spacer(),
-              Icon(Icons.arrow_forward_rounded, size: 20),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            const Icon(Icons.lock_outline, size: 15, color: muted),
-            const SizedBox(width: 5),
-            const Expanded(
-              child: Text(
-                'Photos are not saved',
-                style: TextStyle(color: muted, fontSize: 11),
-              ),
-            ),
-            TextButton(
-              onPressed: () => showCaptureGuide(context),
-              child: const Text('Photo guide', style: TextStyle(fontSize: 12)),
-            ),
-          ],
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: teal,
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: teal.withValues(alpha: .16),
+          blurRadius: 18,
+          offset: const Offset(0, 7),
         ),
       ],
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 17, 18, 13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.center_focus_strong_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'New assessment',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 9),
+                    const Text(
+                      'Check a skin photo',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -.75,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Capture an image and check its quality before research analysis.',
+                      style: TextStyle(
+                        color: Color(0xffedf1ff),
+                        fontSize: 13,
+                        height: 1.42,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              const SizedBox(
+                width: 105,
+                height: 122,
+                child: AssessmentIllustration(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 19),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: paper,
+              foregroundColor: teal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(13),
+              ),
+            ),
+            onPressed: onScan,
+            child: const Row(
+              children: [
+                Icon(Icons.camera_alt_outlined, size: 20),
+                SizedBox(width: 10),
+                Text('Start scan'),
+                Spacer(),
+                Icon(Icons.arrow_forward_rounded, size: 20),
+              ],
+            ),
+          ),
+          const SizedBox(height: 5),
+          Row(
+            children: [
+              const Icon(Icons.lock_outline, size: 15, color: Colors.white70),
+              const SizedBox(width: 5),
+              const Expanded(
+                child: Text(
+                  'Photos are not saved',
+                  style: TextStyle(color: Colors.white, fontSize: 11),
+                ),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                onPressed: () => showCaptureGuide(context),
+                child: const Text(
+                  'Photo guide',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -827,23 +871,19 @@ class Notice extends StatelessWidget {
   const Notice({super.key});
   @override
   Widget build(BuildContext context) => const Surface(
-    color: Color(0xfff4ecdd),
+    color: lavender,
     border: false,
     padding: EdgeInsets.all(15),
     radius: 18,
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.info_outline_rounded, color: Color(0xff855e29)),
+        Icon(Icons.info_outline_rounded, color: muted),
         SizedBox(width: 10),
         Expanded(
           child: Text(
             disclaimer,
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xff624a2d),
-              height: 1.45,
-            ),
+            style: TextStyle(fontSize: 12, color: muted, height: 1.45),
           ),
         ),
       ],
@@ -974,9 +1014,9 @@ class _ScannerState extends State<Scanner> {
       const EditorialTitle(
         label: 'New assessment',
         title: 'Scan your image',
-        description: 'Use an academic or explicitly consented research image.',
+        description: 'Academic or consented research photos only.',
       ),
-      const SizedBox(height: 18),
+      const SizedBox(height: 12),
       StepStrip(
         selected: result != null
             ? 2
@@ -986,60 +1026,88 @@ class _ScannerState extends State<Scanner> {
       ),
       const SizedBox(height: 12),
       Surface(
+        color: ink,
+        radius: 22,
+        border: false,
         padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 3, 4, 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.camera_alt_outlined, size: 18, color: lime),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Photo input',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    bytes == null ? 'Ready to capture' : 'Image selected',
+                    style: const TextStyle(color: lime, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 270),
               child: ClipRRect(
                 key: ValueKey(bytes != null),
-                borderRadius: BorderRadius.circular(21),
+                borderRadius: BorderRadius.circular(15),
                 child: SizedBox(
-                  height: 154,
+                  height: 155,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       if (bytes == null) ...[
                         const CaptureGrid(),
-                        const Center(
+                        Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.add_a_photo_outlined,
-                                color: teal,
-                                size: 35,
-                              ),
-                              SizedBox(height: 8),
-                              Text(
+                              const LensMark(color: lime, size: 36),
+                              const SizedBox(height: 8),
+                              const Text(
                                 'No image selected',
                                 style: TextStyle(
-                                  color: ink,
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 16,
+                                  fontSize: 15,
                                 ),
                               ),
-                              Text(
+                              const SizedBox(height: 3),
+                              const Text(
                                 'JPEG, PNG, WebP · 8 MB max',
-                                style: TextStyle(color: muted, fontSize: 11),
+                                style: TextStyle(
+                                  color: Color(0xffd2dced),
+                                  fontSize: 11,
+                                ),
                               ),
                             ],
                           ),
                         ),
                         Positioned(
-                          top: 9,
-                          right: 9,
-                          child: IconButton.filled(
+                          top: 7,
+                          right: 7,
+                          child: IconButton(
                             tooltip: 'Capture guide',
                             onPressed: () => showCaptureGuide(context),
                             icon: const Icon(
                               Icons.info_outline_rounded,
-                              size: 19,
+                              color: Colors.white,
+                              size: 20,
                             ),
                             style: IconButton.styleFrom(
-                              backgroundColor: paper,
-                              foregroundColor: ink,
+                              backgroundColor: const Color(0xff37476c),
                             ),
                           ),
                         ),
@@ -1058,8 +1126,8 @@ class _ScannerState extends State<Scanner> {
                           ),
                         ),
                         Positioned(
-                          top: 9,
-                          right: 9,
+                          top: 7,
+                          right: 7,
                           child: IconButton.filled(
                             onPressed: clear,
                             tooltip: 'Remove image',
@@ -1071,10 +1139,10 @@ class _ScannerState extends State<Scanner> {
                           ),
                         ),
                         if (busy)
-                          Positioned.fill(
+                          const Positioned.fill(
                             child: ColoredBox(
-                              color: const Color(0xaa142f2b),
-                              child: const Center(
+                              color: Color(0xaa18233b),
+                              child: Center(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -1084,7 +1152,7 @@ class _ScannerState extends State<Scanner> {
                                       'Checking image…',
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -1098,7 +1166,7 @@ class _ScannerState extends State<Scanner> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1106,75 +1174,79 @@ class _ScannerState extends State<Scanner> {
                   child: CaptureAction(
                     icon: Icons.camera_alt_outlined,
                     title: 'Live camera',
-                    subtitle: 'Take a new photo',
-                    color: mist,
+                    subtitle: 'Take a photo',
+                    color: teal,
                     onTap: busy || picking ? null : () => select(true),
                   ),
                 ),
-                const SizedBox(width: 9),
+                const SizedBox(width: 8),
                 Expanded(
                   child: CaptureAction(
                     icon: Icons.photo_library_outlined,
                     title: 'Upload photo',
                     subtitle: 'From your device',
-                    color: lavender,
+                    color: cameraDark,
                     onTap: busy || picking ? null : () => select(false),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Surface(
-              color: mist,
-              border: false,
-              padding: const EdgeInsets.all(13),
-              radius: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.science_outlined, color: teal),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Experimental model comparison',
-                          style: strong,
-                        ),
-                      ),
-                      Switch(
-                        value: experimentalConsent,
-                        onChanged: widget.account == null || busy
-                            ? null
-                            : (v) => setState(() => experimentalConsent = v),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    widget.account == null
-                        ? 'Sign in to enable the pretrained research pipeline. Guests can check image quality.'
-                        : 'Only enable for academic dataset images or consented research images. Do not use model results to assess your health.',
-                    style: const TextStyle(color: muted, fontSize: 12),
-                  ),
-                ],
-              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Surface(
+        padding: const EdgeInsets.fromLTRB(13, 8, 13, 12),
+        radius: 16,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const ProductIcon(icon: Icons.science_outlined),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text('Experimental models', style: strong),
+                ),
+                Switch(
+                  value: experimentalConsent,
+                  onChanged: widget.account == null || busy
+                      ? null
+                      : (v) => setState(() => experimentalConsent = v),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: bytes != null && !busy && !picking ? analyze : null,
-              icon: const Icon(Icons.analytics_outlined),
-              label: Text(busy ? 'Checking image…' : 'Analyze image'),
-            ),
-            const SizedBox(height: 10),
             Text(
-              widget.retain
-                  ? 'Report summary kept for this session. No photo is stored.'
-                  : 'Report history is off. No photo is stored.',
-              style: const TextStyle(color: muted, fontSize: 11),
-              textAlign: TextAlign.center,
+              widget.account == null
+                  ? 'Sign in for research comparison. Guests can check image quality.'
+                  : 'Only enable for academic dataset images or consented research images. Do not use model results to assess your health.',
+              style: const TextStyle(color: muted, fontSize: 12, height: 1.4),
             ),
           ],
         ),
+      ),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        onPressed: bytes != null && !busy && !picking ? analyze : null,
+        icon: const Icon(Icons.analytics_outlined),
+        label: Text(busy ? 'Checking image…' : 'Analyze image'),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.lock_outline, size: 14, color: muted),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              widget.retain
+                  ? 'Report summary kept for this session. No photo is stored.'
+                  : 'Session history is off. No photo is stored.',
+              style: const TextStyle(fontSize: 11, color: muted),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
       ),
       const SizedBox(height: 12),
       if (error != null) ...[
@@ -1219,7 +1291,7 @@ class ReportCard extends StatelessWidget {
     final resultColor = report.status == 'research_unvalidated'
         ? lavender
         : report.status == 'research_result'
-        ? mist
+        ? successTint
         : sand;
     return Surface(
       padding: const EdgeInsets.all(18),
@@ -1233,7 +1305,8 @@ class ReportCard extends StatelessWidget {
               const Pill('RESEARCH REPORT', color: lavender),
               Pill(
                 'QUALITY ${report.qualityDecision.toUpperCase()}',
-                color: pass ? mist : sand,
+                color: pass ? successTint : sand,
+                fg: pass ? success : warning,
                 icon: pass ? Icons.check_circle_outline : Icons.info_outline,
               ),
             ],
@@ -1343,7 +1416,7 @@ class ReportCard extends StatelessWidget {
             label: 'Contrast',
             value: report.contrast,
             max: 128,
-            accent: const Color(0xff7868a2),
+            accent: const Color(0xff6e85cc),
           ),
           Surface(
             color: canvas,

@@ -1,17 +1,22 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
-const ink = Color(0xff172e2c),
-    teal = Color(0xff17695d),
-    mist = Color(0xffe4f2ed),
-    canvas = Color(0xfff3f6f5),
-    muted = Color(0xff586965),
-    line = Color(0xffdfe7e3),
-    lime = Color(0xffd8f2a0),
-    sand = Color(0xfff6eadb),
-    lavender = Color(0xffeaf0f2),
-    paper = Color(0xffffffff);
+// SkinSight Cobalt: action and navigation use one brand hue, while
+// clinical status colors are reserved for actual report state.
+const ink = Color(0xff18233b),
+    teal =
+        Color(0xff3158db), // primary cobalt (kept as the existing theme token)
+    mist = Color(0xffeaf0ff),
+    canvas = Color(0xfff7f8fa),
+    muted = Color(0xff657084),
+    line = Color(0xffe2e7ef),
+    lime = Color(0xffcbd8ff),
+    sand = Color(0xfffff1e4),
+    lavender = Color(0xfff0f2f7),
+    paper = Color(0xffffffff),
+    success = Color(0xff18755b),
+    successTint = Color(0xffe6f4ee),
+    warning = Color(0xff93551c),
+    cameraDark = Color(0xff202d48);
 const strong = TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 16);
 const eyebrow = TextStyle(
   color: muted,
@@ -185,143 +190,54 @@ class ActionTile extends StatelessWidget {
   );
 }
 
-class ScanArtwork extends StatelessWidget {
-  final bool compact;
-  const ScanArtwork({super.key, this.compact = false});
+class LensMark extends StatelessWidget {
+  final Color color;
+  final double size;
+  const LensMark({super.key, required this.color, this.size = 30});
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 900),
-    curve: Curves.easeOutCubic,
-    builder: (context, v, child) =>
-        CustomPaint(painter: SkinArtPainter(v, compact), size: Size.infinite),
-  );
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _LensMarkPainter(color), size: Size.square(size));
 }
 
-class SkinArtPainter extends CustomPainter {
-  final double progress;
-  final bool compact;
-  SkinArtPainter(this.progress, this.compact);
+class _LensMarkPainter extends CustomPainter {
+  final Color color;
+  _LensMarkPainter(this.color);
   @override
   void paint(Canvas c, Size s) {
-    final r = Offset.zero & s;
-    final p = Paint();
-    p.shader = const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xff153c32), Color(0xff101f20), Color(0xff254a3c)],
-    ).createShader(r);
-    c.drawRect(r, p);
-    p.shader = null;
-    final center = Offset(s.width * (compact ? .55 : .60), s.height * .52);
-    final base = math.min(s.width, s.height) * .40;
-    // A proprietary abstract biomorphic field, not a clinical image.
-    c.save();
-    c.translate(center.dx, center.dy);
-    c.rotate(-.18);
-    for (int i = 0; i < 7; i++) {
-      final rr = base * (1.83 - i * .20);
-      final o = Offset(-base * .10 * i, base * .035 * i);
-      final rect = Rect.fromCenter(
-        center: o,
-        width: rr * 1.6,
-        height: rr * 1.22,
-      );
-      p.shader = RadialGradient(
-        center: const Alignment(-.52, -.62),
-        radius: 1.05,
-        colors: [
-          Color.lerp(const Color(0xfff4c5ab), const Color(0xffbde3ad), i / 8)!,
-          Color.lerp(const Color(0xff9d5b4c), const Color(0xff326c55), i / 7)!,
-          const Color(0xff21392d),
-        ],
-      ).createShader(rect);
-      c.drawOval(rect, p);
-    }
-    p.shader = null;
-    for (int i = 0; i < 18; i++) {
-      final rad = base * (.65 + i * .065);
-      p
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = .7
-        ..color = const Color(0xfff1dfb7)
-            .withValues(alpha: .11 + (.15 * (i % 3) / 3));
-      c.drawOval(
-        Rect.fromCenter(
-          center: Offset(-i * .7, i * .35),
-          width: rad * 1.7,
-          height: rad * 1.2,
-        ),
-        p,
-      );
-    }
-    final rng = math.Random(14);
-    p.style = PaintingStyle.fill;
-    for (int i = 0; i < 250; i++) {
-      final a = rng.nextDouble() * math.pi * 2,
-          dist = math.sqrt(rng.nextDouble()) * base;
-      final q = Offset(math.cos(a) * dist * 1.0, math.sin(a) * dist * .68);
-      p.color = const Color(0xfff4e6cf)
-          .withValues(alpha: .04 + rng.nextDouble() * .19);
-      c.drawCircle(q, .6 + rng.nextDouble() * 1.7, p);
-    }
-    c.restore();
-    final box = Rect.fromCenter(
-      center: center,
-      width: base * 1.55,
-      height: base * 1.55,
+    final r = Rect.fromLTRB(
+      s.width * .09,
+      s.height * .09,
+      s.width * .91,
+      s.height * .91,
     );
-    p
-      ..color = lime.withValues(alpha: .22)
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = s.width * .075
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    c.drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(20)), p);
-    p
-      ..color = lime
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    final l = base * .22;
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final arm = s.width * .23;
     for (final corner in [
-      (box.topLeft, 1, 1),
-      (box.topRight, -1, 1),
-      (box.bottomLeft, 1, -1),
-      (box.bottomRight, -1, -1),
+      (r.topLeft, 1, 1),
+      (r.topRight, -1, 1),
+      (r.bottomLeft, 1, -1),
+      (r.bottomRight, -1, -1),
     ]) {
       final q = corner.$1;
-      c.drawLine(q, q + Offset(l * corner.$2, 0), p);
-      c.drawLine(q, q + Offset(0, l * corner.$3), p);
+      final path = Path()
+        ..moveTo(q.dx + arm * corner.$2, q.dy)
+        ..lineTo(q.dx + s.width * .06 * corner.$2, q.dy)
+        ..quadraticBezierTo(q.dx, q.dy, q.dx, q.dy + s.height * .06 * corner.$3)
+        ..lineTo(q.dx, q.dy + arm * corner.$3);
+      c.drawPath(path, p);
     }
-    final y = box.top + box.height * (.2 + .58 * progress);
-    p
-      ..strokeWidth = 1.4
-      ..color = lime.withValues(alpha: .7);
-    c.drawLine(Offset(box.left + 8, y), Offset(box.right - 8, y), p);
-    p
-      ..style = PaintingStyle.fill
-      ..color = lime.withValues(alpha: .2);
-    c.drawCircle(center + Offset(0, base * .15), base * .20, p);
-    p
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = lime.withValues(alpha: .8);
-    c.drawCircle(center + Offset(0, base * .15), base * .20, p);
-    for (int i = 0; i < 5; i++) {
-      p
-        ..color = lime.withValues(alpha: .45)
-        ..strokeWidth = 1;
-      c.drawLine(
-        Offset(18, 18 + i * 12),
-        Offset(18 + (i == 2 ? 16 : 8), 18 + i * 12),
-        p,
-      );
-    }
+    c.drawCircle(s.center(Offset.zero), s.width * .16, p);
+    p.style = PaintingStyle.fill;
+    c.drawCircle(s.center(Offset.zero), s.width * .055, p);
   }
 
   @override
-  bool shouldRepaint(covariant SkinArtPainter old) =>
-      old.progress != progress || old.compact != compact;
+  bool shouldRepaint(covariant _LensMarkPainter old) => old.color != color;
 }
 
 class StepStrip extends StatelessWidget {
@@ -347,7 +263,7 @@ class StepStrip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 3),
                 decoration: BoxDecoration(
                   color: i == selected
-                      ? ink
+                      ? teal
                       : i < selected
                       ? mist
                       : canvas,
@@ -365,7 +281,7 @@ class StepStrip extends StatelessWidget {
                             ][i],
                       size: 18,
                       color: i == selected
-                          ? lime
+                          ? Colors.white
                           : i < selected
                           ? teal
                           : muted,

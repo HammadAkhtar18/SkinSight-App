@@ -108,7 +108,7 @@ class _LiveCaptureState extends State<LiveCapture> with WidgetsBindingObserver {
       actions: const [
         Padding(
           padding: EdgeInsets.only(right: 18),
-          child: Pill('PHOTO ONLY', color: Color(0xff33564a), fg: lime),
+          child: Pill('PHOTO ONLY', color: Color(0xff314775), fg: lime),
         ),
       ],
     ),
@@ -137,7 +137,7 @@ class _LiveCaptureState extends State<LiveCapture> with WidgetsBindingObserver {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(28),
                 child: Container(
-                  color: const Color(0xff223e35),
+                  color: const Color(0xff202d48),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [

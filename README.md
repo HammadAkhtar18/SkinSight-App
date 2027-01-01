@@ -36,10 +36,17 @@ Premium responsive visual system, bundled fonts and custom animated artwork; sca
 ## V3 update (start here)
 Use [README_V3_QUICK_START.md](README_V3_QUICK_START.md) for the new model-enabled backend and branded account flow. The earlier V2 quality-only route remains available. V3 adds a pinned public-model downloader; experimental skin relevance gate and two separately loaded PacificRM classifiers, with account-gated academic-only comparison and no forced diagnosis, plus genuine local account signup/login/logout. The licensed CLIP and ViT model archives are stored in the [pretrained-v3 GitHub release](https://github.com/HammadAkhtar18/SkinSight-App/releases/tag/pretrained-v3). Extract them into `backend/` to provision the weights locally, or use the pinned downloader. EfficientNet remains an optional original-source download because its redistribution license is not declared. Do not use this as medical assessment.
 
-## Interface refinement (current)
+## Interface refinement (previous design)
 
 The current UI focuses on practical photo checks, session activity and readable research reports rather than decorative artwork. See [design decisions and product references](docs/UI_REFINEMENT.md).
 
 [Overview](docs/ui-refined-overview.png) · [Scan](docs/ui-refined-scan.png) · [Capture guide](docs/ui-refined-capture-guide.png) · [Report](docs/ui-refined-report.png) · [Login](docs/ui-refined-login.png)
 
 The inference and account APIs are unchanged.
+
+
+## Cobalt interface (current)
+
+[Design system and decisions](docs/UI_COBALT.md) · [Home](docs/ui-cobalt-overview.png) · [Scan](docs/ui-cobalt-scan.png) · [Report](docs/ui-cobalt-report.png) · [Login](docs/ui-cobalt-login.png) · [Desktop](docs/ui-cobalt-desktop.png)
+
+The Cobalt refresh uses the same research-only backend and model setup; no new model claims or data-retention behavior.
