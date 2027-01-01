@@ -1,0 +1,56 @@
+name: Publish licensed pretrained weights
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-pretrained.yml'
+permissions:
+  contents: write
+concurrency:
+  group: pretrained-v3-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download pinned and checksum-verified models
+        run: python3 backend/download_pretrained.py --directory release-assets/pretrained_models
+      - name: Package model weights with their licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          mkdir -p pretrained_models/skin_gate/licenses pretrained_models/vit/licenses
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/openai/CLIP/main/LICENSE -o pretrained_models/skin_gate/licenses/LICENSE-OpenAI-CLIP-MIT.txt
+          curl --fail --location --retry 3 https://www.apache.org/licenses/LICENSE-2.0.txt -o pretrained_models/vit/licenses/LICENSE-Apache-2.0.txt
+          curl --fail --location --retry 3 https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/README.md -o pretrained_models/skin_gate/licenses/ORIGINAL_MODEL_CARD.md
+          curl --fail --location --retry 3 https://huggingface.co/LaurianeMD/vit-skin-disease/resolve/1b4fccab2c8b83bf6964e394c40f0dcdd21b1d1c/README.md -o pretrained_models/vit/licenses/ORIGINAL_MODEL_CARD.md
+          printf '%s\n' 'Unmodified quantized ONNX weights and companion configs from Xenova/clip-vit-base-patch32, revision 6b7c523703ae26e39be4b03774966f8571c7f523; derived from OpenAI CLIP under MIT. Experimental zero-shot skin relevance only.' > pretrained_models/skin_gate/licenses/PROVENANCE.txt
+          printf '%s\n' 'Unmodified weights and companion configs from LaurianeMD/vit-skin-disease, revision 1b4fccab2c8b83bf6964e394c40f0dcdd21b1d1c; Apache-2.0. Academic research only; not clinically validated.' > pretrained_models/vit/licenses/PROVENANCE.txt
+          zip -0 -q -r SkinSight-V3-CLIP.zip pretrained_models/skin_gate
+          zip -0 -q -r SkinSight-V3-ViT.zip pretrained_models/vit
+          sha256sum SkinSight-V3-CLIP.zip SkinSight-V3-ViT.zip > SHA256SUMS.txt
+          unzip -tq SkinSight-V3-CLIP.zip
+          unzip -tq SkinSight-V3-ViT.zip
+      - name: Publish verified binary release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          if gh release view pretrained-v3 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite immutable checkpoint archives.'
+            exit 1
+          fi
+          gh release create pretrained-v3 SkinSight-V3-CLIP.zip SkinSight-V3-ViT.zip SHA256SUMS.txt \
+            --target "$SOURCE_SHA" --title 'SkinSight V3 - pretrained research weights' \
+            --notes 'Unmodified pinned CLIP (MIT) and ViT (Apache-2.0) weights and companion files, with source model cards, license texts and archive checksums. Extract both archives into backend/ to populate backend/pretrained_models/. Then run python run_pretrained.py from backend. The optional EfficientNet checkpoint has no declared redistribution license and remains available from its original publisher using --with-efficientnet. Educational research only; not a medical diagnostic tool.'
