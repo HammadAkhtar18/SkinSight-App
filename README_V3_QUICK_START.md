@@ -17,6 +17,8 @@ python run_pretrained.py --with-efficientnet
 ```
 On macOS install torch/torchvision from normal PyPI using `python -m pip install -r requirements-pretrained.txt`; run the same last command. First run downloads ~514 MB of pinned model files; each large checkpoint's SHA-256 is checked. No patient image is sent to a remote model. The optional EfficientNet checkpoint has no declared reuse license; before redistribution or non-academic use, contact the publisher yourself. For ViT plus skin gate without EfficientNet, run `python run_pretrained.py`.
 
+**Already downloaded or want an offline model setup?** Download the two ZIPs and `SHA256SUMS.txt` from the [pretrained-v3 release](https://github.com/HammadAkhtar18/SkinSight-App/releases/tag/pretrained-v3), verify the archive checksums, and extract both ZIPs into `backend/` (they already contain `pretrained_models/`). `python run_pretrained.py` verifies and reuses the local files; use `--with-efficientnet` only if you want the optional second classifier to download from its original source. Python/Flutter dependencies must already be installed for offline use.
+
 The backend starts on `127.0.0.1:8000`. To check loaded models open `/v1/health` in a browser or the app's System dialog. You should see `pretrained_ready: true`. For only quality checks and local login/signup (no model download), install `requirements.txt` and use `python -m uvicorn app:app --host 127.0.0.1 --port 8000`.
 
 ## 2. Run Flutter
