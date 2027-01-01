@@ -1,0 +1,6 @@
+-r requirements.txt
+torch>=2.6,<3
+torchvision>=0.21,<1
+transformers>=4.48,<5
+onnxruntime>=1.20,<2
+safetensors>=0.4,<1

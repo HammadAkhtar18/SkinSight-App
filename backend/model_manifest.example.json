@@ -1,0 +1,13 @@
+{
+  "taxonomy":"pacificrm-v6-21",
+  "classes":["Acne","Actinic Keratosis","Benign Tumors","Bullous","Candidiasis","Drug Eruption","Eczema","Infestations / Bites","Lichen","Lupus","Moles","Psoriasis","Rosacea","Seborrheic Keratoses","Skin Cancer","Sun / Sunlight Damage","Tinea","Vascular Tumors","Vasculitis","Vitiligo","Warts"],
+  "model_version":"",
+  "validation_record":"",
+  "temperature":null,
+  "confidence_min":null,
+  "skin_min":null,
+  "known_min":null,
+  "classifier":{"file":"classifier.onnx","sha256":"","size":224,"mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225],"resize_mode":"center_crop"},
+  "skin_gate":{"file":"skin_gate.onnx","sha256":"","size":224,"mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225],"resize_mode":"stretch"},
+  "domain_gate":{"file":"domain_gate.onnx","sha256":"","size":224,"mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225],"resize_mode":"stretch"}
+}

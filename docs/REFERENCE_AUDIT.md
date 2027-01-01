@@ -1,0 +1,16 @@
+# PlantCare-AI reference review (source inspection)
+Reference: https://github.com/HammadAkhtar18/PlantCare-AI , HEAD d2531321334f70bc88f2e36bdd99807d91a25465. Reviewed source only; did not run the original app, call external APIs, or inspect secret values. No modifications to the reference repository.
+
+| Finding | Evidence in reference | SkinSight change |
+|---|---|---|
+| Public `.env` file and client-bundled configuration | repository tree, root `pubspec.yaml` includes `.env`; backend contains in-source credential configuration | No secrets in client or repository. Rotate any exposed real credentials, remove them from deployed builds and history. Do not assume `.env` is private. |
+| Admin route trusts a supplied ID | `backend/app.py` `/api/admin/disease` explicitly leaves authorization as placeholder | No admin mutation routes or authentication claims in prototype. Any future admin feature must verify identity and server-side role. |
+| Endpoint expects session ID while app intentionally returns null initially | `backend/app.py` `/api/chatbot`; `lib/services/chatbot_service.dart` | No unrelated chatbot or treatment generation; simple versioned typed API. |
+| Unencrypted hardcoded remote server, response logs and raw internal errors | `lib/services/chatbot_service.dart`, `lib/services/roboflow_service.dart`, `backend/app.py` debug=True | Configurable endpoint, HTTPS required for non-loopback, safe error responses and no image logging/storage. |
+| Empty Roboflow response represented as Healthy, confidence 100% | `lib/services/roboflow_service.dart` `_parseWorkflowResponse` | Fail closed: unknown/unavailable/retake are separate states; no forced healthy conclusion. |
+| Confidence and ensemble parameters are fixed rather than shown as fitted | `lib/services/disease_detector.dart` `_modelWeights`, `_temperatures`, threshold constants; scalar winner score rather than full class distribution | Optional research adapter requires fitted temperature and three explicit validation thresholds; no defaults. Calibration/rejection evidence is still required. |
+| Low-memory detection always returns false; camera/analysis lifecycle risks | `lib/services/disease_detector.dart`, `_shouldUseLightweightMode`; `lib/screens/scan_plant_screen.dart` model starts unawaited, `finally` calls animation controller even if disposed | Server inference, bounded input, single request, stale-result guard, camera initialization/disposal with lifecycle handling. |
+| Web portability and history privacy | `scan_plant_screen.dart` uses `dart:io File`; `history_service.dart` saves image paths silently to shared preferences | Bytes-based API and preview, browser/mobile camera, opt-in memory-only summary history, no image retention. |
+| Two app roots and untouched counter smoke test | root plus `plant_disease_detection/`; root `test/widget_test.dart` tests unrelated counter | One Flutter project with tests for navigation, report fail-closed parsing and safe API behavior. |
+
+These are static review findings, not proof of an exploited vulnerability. The most urgent action for the original project is to rotate any secrets actually committed or distributed and review backend authorization before deployment.
