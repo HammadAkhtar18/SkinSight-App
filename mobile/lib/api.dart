@@ -172,20 +172,8 @@ abstract interface class AssessmentApi {
 }
 
 class AccountSession {
-  final String token, name, email;
-  const AccountSession({
-    required this.token,
-    required this.name,
-    required this.email,
-  });
-  factory AccountSession.fromJson(Map<String, dynamic> j) {
-    final a = j['account'] as Map<String, dynamic>;
-    return AccountSession(
-      token: j['access_token'] as String,
-      name: a['name'] as String,
-      email: a['email'] as String,
-    );
-  }
+  final String name, email;
+  const AccountSession({required this.name, required this.email});
 }
 
 abstract interface class AccountApi {
@@ -198,9 +186,17 @@ abstract interface class AccountApi {
   Future<void> signOut();
 }
 
+abstract interface class FirebaseSessionProvider implements AccountApi {
+  bool get isReady;
+  Future<String> idToken();
+  Future<void> resetPassword(String email);
+}
+
 class HttpAssessmentApi implements AssessmentApi, AccountApi {
+  final FirebaseSessionProvider? auth;
   @override
-  AccountSession? account;
+  AccountSession? get account => auth?.account;
+  bool get firebaseReady => auth?.isReady == true;
   List<String> pretrainedModels = [];
   @override
   final String endpoint;
@@ -210,6 +206,7 @@ class HttpAssessmentApi implements AssessmentApi, AccountApi {
       'SKINSIGHT_API_URL',
       defaultValue: 'http://127.0.0.1:8000',
     ),
+    this.auth,
     http.Client? client,
   }) : client = client ?? http.Client();
   Uri _uri(String route) {
@@ -247,53 +244,25 @@ class HttpAssessmentApi implements AssessmentApi, AccountApi {
     required String password,
     String? name,
   }) async {
-    final r = await client
-        .post(
-          _uri(name == null ? 'v1/auth/login' : 'v1/auth/signup'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'email': email,
-            'password': password,
-            'name': ?name,
-          }),
-        )
-        .timeout(const Duration(seconds: 15));
-    if (r.statusCode == 401) {
-      throw const ApiException('Email or password is incorrect.');
-    }
-    if (r.statusCode == 409) {
-      throw const ApiException('Account already exists. Try signing in.');
-    }
-    if (r.statusCode == 429) {
-      throw const ApiException('Too many attempts. Try again in a minute.');
-    }
-    if (r.statusCode != 200 && r.statusCode != 201) {
+    final provider = auth;
+    if (provider == null || !provider.isReady) {
       throw const ApiException(
-        'Unable to create a session. Check details or backend.',
+        'Firebase is not configured. Complete Firebase project setup first.',
       );
     }
-    account = AccountSession.fromJson(
-      jsonDecode(r.body) as Map<String, dynamic>,
-    );
-    return account!;
+    return provider.authenticate(email: email, password: password, name: name);
+  }
+
+  Future<void> resetPassword(String email) async {
+    final provider = auth;
+    if (provider == null || !provider.isReady) {
+      throw const ApiException('Firebase is not configured.');
+    }
+    await provider.resetPassword(email);
   }
 
   @override
-  Future<void> signOut() async {
-    final previous = account;
-    account = null;
-    if (previous == null) return;
-    try {
-      await client
-          .post(
-            _uri('v1/auth/logout'),
-            headers: {'Authorization': 'Bearer ${previous.token}'},
-          )
-          .timeout(const Duration(seconds: 8));
-    } catch (_) {
-      /* local session is cleared even if server cannot be reached */
-    }
-  }
+  Future<void> signOut() async => auth?.signOut();
 
   Future<Assessment> analyzeResearch(Uint8List bytes) =>
       _analyze(bytes, research: true);
@@ -304,12 +273,13 @@ class HttpAssessmentApi implements AssessmentApi, AccountApi {
     if (bytes.isEmpty || bytes.length > maxImageBytes) {
       throw const ApiException('Choose an image smaller than 8 MB.');
     }
+    final token = research ? await auth!.idToken() : null;
     final r = await client
         .post(
           _uri('v1/assess'),
           headers: {
             'Content-Type': 'application/octet-stream',
-            if (research) 'Authorization': 'Bearer ${account!.token}',
+            if (research) 'Authorization': 'Bearer $token',
             if (research) 'X-Research-Consent': 'academic-only',
           },
           body: bytes,

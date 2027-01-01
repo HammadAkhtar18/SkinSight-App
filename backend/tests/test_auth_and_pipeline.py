@@ -1,26 +1,49 @@
-import tempfile,unittest,sqlite3
-from pathlib import Path
+import io, os, unittest
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from PIL import Image
-import numpy as np, io
-import auth,app as mod
+import numpy as np
+import auth, app as mod
+
+TOKEN='testheader.testpayload.test-signature-123456789'
+HEADERS={'Authorization':'Bearer '+TOKEN}
+CLAIMS={'uid':'test-firebase-uid','name':'Test Researcher','email':'researcher@example.invalid','firebase':{'sign_in_provider':'password'},'email_verified':False}
 
 class AuthTests(unittest.TestCase):
  def setUp(self):
-  self.temp=tempfile.TemporaryDirectory();auth.DB=Path(self.temp.name)/'accounts.sqlite';auth._requests.clear();self.c=TestClient(mod.app)
+  self.c=TestClient(mod.app)
+  self.cfg=patch.dict(os.environ,{'SKINSIGHT_FIREBASE_PROJECT_ID':'skinsight-test'},clear=True)
+  self.cfg.start()
+  self.admin=patch('auth.admin_app',return_value=object());self.admin.start()
+  self.verify=patch('auth.firebase_auth.verify_id_token',return_value=CLAIMS)
+  self.mock_verify=self.verify.start()
  def tearDown(self):
-  mod.public_pipeline=None;self.temp.cleanup()
- def signup(self):return self.c.post('/v1/auth/signup',json={'name':'Test Researcher','email':'test@example.invalid','password':'long-passphrase-example'})
- def test_signup_login_logout(self):
-  r=self.signup();self.assertEqual(r.status_code,201);t=r.json()['access_token'];headers={'Authorization':'Bearer '+t};self.assertEqual(self.c.get('/v1/auth/me',headers=headers).json()['account']['name'],'Test Researcher')
-  with sqlite3.connect(auth.DB) as db:
-   self.assertNotIn(b'long-passphrase-example',db.execute('SELECT password_hash FROM accounts').fetchone());self.assertNotEqual(db.execute('SELECT token_hash FROM sessions').fetchone()[0],t)
-  self.assertEqual(self.c.post('/v1/auth/login',json={'email':'test@example.invalid','password':'wrong'}).status_code,401)
-  self.assertEqual(self.c.post('/v1/auth/login',json={'email':'test@example.invalid','password':'long-passphrase-example'}).status_code,200)
-  self.assertEqual(self.c.post('/v1/auth/logout',headers=headers).status_code,200);self.assertEqual(self.c.get('/v1/auth/me',headers=headers).status_code,401)
- def test_validation(self):
-  self.assertEqual(self.c.post('/v1/auth/signup',json={'name':'Test','email':'test@example.invalid','password':'weak'}).status_code,422)
-  self.assertEqual(self.signup().status_code,201);self.assertEqual(self.signup().status_code,409)
+  mod.public_pipeline=None
+  self.verify.stop();self.admin.stop();self.cfg.stop()
+ def test_verified_identity(self):
+  r=self.c.get('/v1/auth/me',headers=HEADERS)
+  self.assertEqual(r.status_code,200);self.assertEqual(r.json()['account']['id'],'test-firebase-uid')
+  self.assertTrue(self.mock_verify.call_args.kwargs['check_revoked'])
+  # Old local auth routes are no longer mounted.
+  self.assertEqual(self.c.post('/v1/auth/signup',json={}).status_code,404)
+  self.assertEqual(self.c.post('/v1/auth/login',json={}).status_code,404)
+ def test_missing_and_bad_token(self):
+  self.assertEqual(self.c.get('/v1/auth/me').status_code,401)
+  self.assertEqual(self.c.get('/v1/auth/me',headers={'Authorization':'Bearer local-sqlite-token'}).status_code,401)
+  self.mock_verify.side_effect=auth.firebase_auth.InvalidIdTokenError('test-only')
+  self.assertEqual(self.c.get('/v1/auth/me',headers=HEADERS).status_code,401)
+ def test_revoked_or_wrong_provider(self):
+  self.mock_verify.side_effect=auth.firebase_auth.RevokedIdTokenError('test-only')
+  self.assertEqual(self.c.get('/v1/auth/me',headers=HEADERS).status_code,401)
+  self.mock_verify.side_effect=None
+  self.mock_verify.return_value={**CLAIMS,'firebase':{'sign_in_provider':'anonymous'}}
+  self.assertEqual(self.c.get('/v1/auth/me',headers=HEADERS).status_code,401)
+ def test_unconfigured_and_unsafe_emulator_fail_closed(self):
+  with patch.dict(os.environ,{},clear=True):
+   self.assertEqual(self.c.get('/v1/auth/me',headers=HEADERS).status_code,503)
+  with patch.dict(os.environ,{'FIREBASE_AUTH_EMULATOR_HOST':'127.0.0.1:9099'},clear=False):
+   self.assertEqual(self.c.get('/v1/auth/me',headers=HEADERS).status_code,503)
+  self.mock_verify.assert_not_called()
  def test_experimental_requires_account_and_explicit_consent(self):
   class Fake:
    model_names=['gate','classifier']
@@ -32,7 +55,7 @@ class AuthTests(unittest.TestCase):
   h={'Content-Type':'image/png','X-Research-Consent':'academic-only'}
   self.assertEqual(self.c.post('/v1/assess',content=raw,headers=h).status_code,401)
   resp=self.c.post('/v1/assess',content=raw,headers={'Content-Type':'image/png'});self.assertEqual(resp.json()['status'],'unavailable');self.assertEqual(mod.public_pipeline.calls,0)
-  t=self.signup().json()['access_token'];h['Authorization']='Bearer '+t
+  h.update(HEADERS)
   d=self.c.post('/v1/assess',content=raw,headers=h).json();self.assertEqual(d['status'],'research_gate_rejected');self.assertIsNone(d['prediction']);self.assertIsNone(d['confidence']);self.assertEqual(mod.public_pipeline.calls,1)
  def test_pipeline_stops_before_disease_if_gate_fails(self):
   # No model dependencies needed for this control-order unit test.

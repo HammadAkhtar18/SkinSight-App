@@ -57,7 +57,16 @@ class _LaunchFlowState extends State<LaunchFlow> {
       0 => SplashPage(
         key: const ValueKey('splash'),
         onDone: () {
-          if (mounted && stage == 0) setState(() => stage = 1);
+          if (!mounted || stage != 0) return;
+          final api = widget.api;
+          final restored = api is AccountApi
+              ? (api as AccountApi).account
+              : null;
+          if (restored != null) {
+            home(restored);
+          } else {
+            setState(() => stage = 1);
+          }
         },
       ),
       1 => AuthPage(
@@ -212,7 +221,45 @@ class _AuthPageState extends State<AuthPage> {
     } catch (e) {
       if (mounted) {
         setState(
-          () => failure = e is ApiException ? e.message : 'Cannot connect to the local account service. Check the backend.',
+          () => failure = e is ApiException ? e.message : 'Could not connect to Firebase Authentication. Check your connection and Firebase setup.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> sendReset() async {
+    final api = widget.api;
+    final address = email.text.trim();
+    if (api is! HttpAssessmentApi || busy) return;
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(address)) {
+      setState(
+        () => failure = 'Enter your email address to reset your password.',
+      );
+      return;
+    }
+    setState(() {
+      busy = true;
+      failure = null;
+    });
+    try {
+      await api.resetPassword(address);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'If an account exists, Firebase will send a password reset email.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => failure = e is ApiException
+              ? e.message
+              : 'Password reset is temporarily unavailable.',
         );
       }
     } finally {
@@ -310,10 +357,23 @@ class _AuthPageState extends State<AuthPage> {
               const SizedBox(height: 8),
               Text(
                 signup
-                    ? 'Create a local academic account.'
+                    ? 'Create an academic account using Firebase.'
                     : 'Sign in to access experimental model comparisons.',
                 style: const TextStyle(color: muted),
               ),
+              if (widget.api is HttpAssessmentApi &&
+                  !(widget.api as HttpAssessmentApi).firebaseReady) ...[
+                const SizedBox(height: 12),
+                const Surface(
+                  color: sand,
+                  border: false,
+                  padding: EdgeInsets.all(12),
+                  child: Text(
+                    'Firebase setup is required before account sign-in. Guest mode is available.',
+                    style: TextStyle(color: warning, fontSize: 12),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(4),
@@ -485,6 +545,16 @@ class _AuthPageState extends State<AuthPage> {
                             : null,
                       ),
                     ],
+                    if (!signup &&
+                        widget.api is HttpAssessmentApi &&
+                        (widget.api as HttpAssessmentApi).firebaseReady)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: busy ? null : sendReset,
+                          child: const Text('Forgot password?'),
+                        ),
+                      ),
                     const SizedBox(height: 15),
                     if (failure != null) ...[
                       Surface(
@@ -529,7 +599,7 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Local prototype accounts only. Guest mode supports image-quality checks. Experimental results are for academic datasets, not medical assessment.',
+                      'Accounts are managed by Firebase. Guest mode supports image-quality checks. Experimental results are for academic datasets, not medical assessment.',
                       style: TextStyle(color: muted, fontSize: 11, height: 1.5),
                       textAlign: TextAlign.center,
                     ),

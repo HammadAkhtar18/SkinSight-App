@@ -7,9 +7,15 @@ import 'api.dart';
 import 'capture.dart';
 import 'design.dart';
 import 'auth_ui.dart';
+import 'firebase_session.dart';
 import 'workspace_ui.dart';
 
-void main() => runApp(SkinSightApp(api: HttpAssessmentApi()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final auth = FirebaseSession();
+  await auth.initialize();
+  runApp(SkinSightApp(api: HttpAssessmentApi(auth: auth)));
+}
 
 class SkinSightApp extends StatelessWidget {
   final AssessmentApi api;

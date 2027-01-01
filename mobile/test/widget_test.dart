@@ -214,6 +214,34 @@ void main() {
     expect(find.text('3. Research classification'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('restored account enters workspace after splash', (tester) async {
+    final api = FakeAccountApi();
+    api.account = const AccountSession(
+      name: 'Restored Researcher',
+      email: 'restored@example.invalid',
+    );
+    await tester.pumpWidget(SkinSightApp(api: api));
+    await tester.pumpAndSettle();
+    expect(find.text('Start scan'), findsOneWidget);
+    expect(find.text('Hi, Restored'), findsOneWidget);
+    expect(find.text('Welcome back'), findsNothing);
+  });
+  testWidgets('unconfigured Firebase is explicit and guest remains available', (
+    tester,
+  ) async {
+    await tester.pumpWidget(SkinSightApp(api: HttpAssessmentApi()));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Firebase setup is required before account sign-in. Guest mode is available.',
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Continue as guest'));
+    await tester.tap(find.text('Continue as guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start scan'), findsOneWidget);
+  });
   test('experimental observations remain separate from medical prediction', () {
     final j = response(
       status: 'research_unvalidated',
@@ -240,11 +268,7 @@ class FakeAccountApi extends FakeApi implements AccountApi {
     required String password,
     String? name,
   }) async {
-    account = AccountSession(
-      token: 'test-token',
-      name: name ?? 'Test researcher',
-      email: email,
-    );
+    account = AccountSession(name: name ?? 'Test researcher', email: email);
     return account!;
   }
 

@@ -34,7 +34,7 @@ See `docs/REFERENCE_AUDIT.md` and `docs/TEST_RESULTS.md`. The app does not presc
 Premium responsive visual system, bundled fonts and custom animated artwork; scan stepper, guided live camera, searchable and bookmarkable category library, educational detail sheets, synthetic sample report preview, expandable quality metrics and floating mobile navigation. See `docs/DESIGN_SYSTEM_V2.md` and actual Flutter render previews (`docs/v2-*.png`). Existing backend contract and model safety restrictions are preserved.
 
 ## V3 update (start here)
-Use [README_V3_QUICK_START.md](README_V3_QUICK_START.md) for the new model-enabled backend and branded account flow. The earlier V2 quality-only route remains available. V3 adds a pinned public-model downloader; experimental skin relevance gate and two separately loaded PacificRM classifiers, with account-gated academic-only comparison and no forced diagnosis, plus genuine local account signup/login/logout. The licensed CLIP and ViT model archives are stored in the [pretrained-v3 GitHub release](https://github.com/HammadAkhtar18/SkinSight-App/releases/tag/pretrained-v3). Extract them into `backend/` to provision the weights locally, or use the pinned downloader. EfficientNet remains an optional original-source download because its redistribution license is not declared. Do not use this as medical assessment.
+Use [README_V3_QUICK_START.md](README_V3_QUICK_START.md) for the new model-enabled backend and branded account flow. The earlier V2 quality-only route remains available. V3 adds a pinned public-model downloader; experimental skin relevance gate and two separately loaded PacificRM classifiers, with account-gated academic-only comparison and no forced diagnosis, plus account signup/login/logout (now powered by Firebase Authentication). The licensed CLIP and ViT model archives are stored in the [pretrained-v3 GitHub release](https://github.com/HammadAkhtar18/SkinSight-App/releases/tag/pretrained-v3). Extract them into `backend/` to provision the weights locally, or use the pinned downloader. EfficientNet remains an optional original-source download because its redistribution license is not declared. Do not use this as medical assessment.
 
 ## Interface refinement (previous design)
 
@@ -50,3 +50,8 @@ The inference and account APIs are unchanged.
 [Design system and decisions](docs/UI_COBALT.md) · [Home](docs/ui-cobalt-overview.png) · [Scan](docs/ui-cobalt-scan.png) · [Report](docs/ui-cobalt-report.png) · [Login](docs/ui-cobalt-login.png) · [Desktop](docs/ui-cobalt-desktop.png)
 
 The Cobalt refresh uses the same research-only backend and model setup; no new model claims or data-retention behavior.
+
+
+## Firebase Authentication (current)
+
+Firebase replaces the earlier local-account service. [Read the Firebase setup guide](docs/FIREBASE_AUTH_SETUP.md) to link an actual Firebase project or demonstrate with the local Auth emulator. No private Firebase Admin credentials or live-project config are committed. Guest mode remains available for image quality; authenticated users must explicitly opt in to research comparison.

@@ -1,3 +1,5 @@
+> Historical V3 notes: local SQLite login was superseded by [Firebase Authentication](FIREBASE_AUTH_SETUP.md). The old account service is no longer exposed.
+
 # Account onboarding
 - Branded animated splash, SkinSight vector logo and matching Android/iOS/web app icon assets.
 - Login/signup routes with validated form fields, password visibility, confirmation, loading/error states, local account API, and guest fallback. A password requires at least 12 characters at signup.

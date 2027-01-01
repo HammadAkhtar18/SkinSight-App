@@ -60,7 +60,7 @@ async def no_cache(request, call_next):
 
 @app.get('/v1/health')
 def health():
-    return {'status':'ok','mode':'research-prototype','model_ready': engine is not None, 'pretrained_ready': public_pipeline is not None, 'pretrained_models': public_pipeline.model_names if public_pipeline else [], 'class_count':len(CLASSES),'image_retention':'none'}
+    return {'status':'ok','mode':'research-prototype','model_ready': engine is not None, 'pretrained_ready': public_pipeline is not None, 'pretrained_models': public_pipeline.model_names if public_pipeline else [], 'class_count':len(CLASSES),'image_retention':'none','authentication':'firebase'}
 
 @app.get('/v1/classes')
 def classes():
@@ -112,7 +112,7 @@ def report(raw:bytes, experimental=False):
             return dict(base,status=observation['status'],message=observation['message'],model_observations=observation.get('model_observations',[]))
         except Exception:
             return dict(base,status='unavailable',message='The experimental research models could not complete the assessment.')
-    if engine is None: return dict(base,status='unavailable',message='Image quality checks passed. No validated research classifier is connected.')
+    if not experimental or engine is None: return dict(base,status='unavailable',message='Image quality checks passed. Sign in and enable research comparison to run an available research classifier.' if not experimental else 'Image quality checks passed. No validated research classifier is connected.')
     try: p=engine.predict(im)
     except Exception: return dict(base,status='unavailable',message='The research model could not complete the assessment.')
     if p is None or not (p.calibrated and p.known_domain and p.skin_verified and p.label in CLASSES and math.isfinite(p.confidence)):
@@ -130,13 +130,13 @@ async def analyze(request: Request):
         except ValueError: raise HTTPException(400,'Invalid length.')
         if n<0: raise HTTPException(400,'Invalid length.')
         if n>MAX_BYTES: raise HTTPException(413,'Image exceeds 8 MB.')
+    experimental=request.headers.get('x-research-consent')=='academic-only'
+    if experimental:
+        # Reject unauthorized research requests before reading or decoding images.
+        await run_in_threadpool(current_user,request)
     raw=bytearray()
     async for chunk in request.stream():
         if len(raw)+len(chunk)>MAX_BYTES: raise HTTPException(413,'Image exceeds 8 MB.')
         raw.extend(chunk)
     if not raw: raise HTTPException(400,'Image is empty.')
-    experimental=request.headers.get('x-research-consent')=='academic-only'
-    if experimental:
-        # Account verification before processing a research observation.
-        await run_in_threadpool(current_user,request)
     return await run_in_threadpool(report,bytes(raw),experimental)

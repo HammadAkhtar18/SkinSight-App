@@ -23,15 +23,20 @@ class ApiTests(unittest.TestCase):
     def test_empty(self): self.assertEqual(send(b'').status_code,400)
     def test_oversize(self): self.assertEqual(send(b'a'*(mod.MAX_BYTES+1)).status_code,413)
     def test_nonimage(self): self.assertEqual(client.post('/v1/assess',json={}).status_code,415)
+    def test_guest_cannot_reach_research_engine(self):
+        class Fake:
+            def predict(self, im): raise AssertionError('guest reached research engine')
+        mod.engine=Fake()
+        self.assertEqual(send(sample()).json()['status'],'unavailable')
     def test_unverified_engine_abstains(self):
         class Fake:
             def predict(self,im): return mod.ResearchPrediction(label='Acne',confidence=.99,model_version='test-only',calibrated=False,known_domain=True,skin_verified=True)
-        mod.engine=Fake(); self.assertEqual(send(sample()).json()['status'],'unknown')
+        mod.engine=Fake(); self.assertEqual(mod.report(sample(),experimental=True)['status'],'unknown')
     def test_unsupported_engine_label_abstains(self):
         class Fake:
             def predict(self,im): return mod.ResearchPrediction(label='Unsupported',confidence=.99,model_version='test-only',calibrated=True,known_domain=True,skin_verified=True)
-        mod.engine=Fake(); self.assertEqual(send(sample()).json()['status'],'unknown')
+        mod.engine=Fake(); self.assertEqual(mod.report(sample(),experimental=True)['status'],'unknown')
     def test_engine_exception_abstains(self):
         class Fake:
             def predict(self,im): raise RuntimeError('private detail')
-        mod.engine=Fake(); r=send(sample()).json(); self.assertIsNone(r['prediction']); self.assertNotIn('private detail',str(r))
+        mod.engine=Fake(); r=mod.report(sample(),experimental=True); self.assertIsNone(r['prediction']); self.assertNotIn('private detail',str(r))

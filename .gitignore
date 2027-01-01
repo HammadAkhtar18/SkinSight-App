@@ -16,3 +16,13 @@ mobile/ios/Flutter/Generated.xcconfig
 mobile/ios/Flutter/flutter_export_environment.sh
 backend/private_accounts.sqlite3*
 backend/pretrained_models/
+
+# Never commit private Firebase Admin credentials or local emulator exports.
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+firebase-debug.log
+.firebase/
+
+.secrets/
+*-admin.json
